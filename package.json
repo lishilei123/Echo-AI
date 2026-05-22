@@ -1,0 +1,18 @@
+{
+  "name": "echo-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Echo-AI · 极简 AI 对话工具",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter=./server --filter=./client run dev",
+    "dev:server": "pnpm --filter ./server run dev",
+    "dev:client": "pnpm --filter ./client run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck"
+  },
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@9.12.0"
+}
