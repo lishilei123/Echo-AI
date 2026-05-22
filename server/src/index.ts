@@ -6,9 +6,11 @@ import { runMigrations } from './db/migrate.js';
 import authRoute from './routes/auth.js';
 import chatsRoute from './routes/chats.js';
 import messagesRoute from './routes/messages.js';
+import attachmentsRoute from './routes/attachments.js';
 import { modelsRoute, adminModels } from './routes/models.js';
 import { invitesRoute, adminInvites } from './routes/invites.js';
 import adminUsers from './routes/users.js';
+import adminAudit from './routes/audit.js';
 
 runMigrations();
 
@@ -22,10 +24,12 @@ app.route('/api/auth', authRoute);
 app.route('/api/invite', invitesRoute);
 app.route('/api/models', modelsRoute);
 app.route('/api/chats', messagesRoute);
+app.route('/api/chats', attachmentsRoute);
 app.route('/api/chats', chatsRoute);
 app.route('/api/admin/models', adminModels);
 app.route('/api/admin/invites', adminInvites);
 app.route('/api/admin/users', adminUsers);
+app.route('/api/admin/audit', adminAudit);
 
 app.onError((err, c) => {
   console.error('[server error]', err);

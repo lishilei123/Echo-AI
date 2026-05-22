@@ -29,6 +29,7 @@ const STATEMENTS = [
     api_key_tag TEXT NOT NULL,
     temperature_x100 INTEGER NOT NULL DEFAULT 70,
     max_context INTEGER,
+    vision INTEGER NOT NULL DEFAULT 0,
     enabled INTEGER NOT NULL DEFAULT 1,
     sort_order INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
@@ -88,9 +89,18 @@ const STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_audit_event ON audit_logs(event, created_at)`,
 ];
 
+// 对已存在的库做幂等的增量列迁移(CREATE TABLE IF NOT EXISTS 不会改动旧表)。
+function addColumnIfMissing(table: string, column: string, definition: string): void {
+  const cols = rawDb.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) {
+    rawDb.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 export function runMigrations(): void {
   const tx = rawDb.transaction(() => {
     for (const sql of STATEMENTS) rawDb.exec(sql);
+    addColumnIfMissing('models', 'vision', 'INTEGER NOT NULL DEFAULT 0');
   });
   tx();
 }

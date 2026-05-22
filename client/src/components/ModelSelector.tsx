@@ -17,14 +17,14 @@ export function ModelSelector() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex min-w-44 items-center justify-between gap-3 rounded-full border border-echo-line bg-white/80 px-4 py-2 text-sm text-slate-700 shadow-sm transition hover:border-indigo-200"
+        className="flex min-w-44 items-center justify-between gap-3 rounded-full border border-echo-line bg-white/80 px-4 py-2 text-sm text-slate-700 shadow-sm transition hover:border-indigo-200 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200"
       >
         <span className="truncate">{selected?.name ?? '选择模型'}</span>
         <ChevronDown className="h-4 w-4 text-slate-400" />
       </button>
       {open && (
-        <div className="absolute left-0 top-12 z-30 w-72 rounded-3xl border border-echo-line bg-white p-3 shadow-soft">
-          <label className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
+        <div className="absolute left-0 top-12 z-30 w-72 rounded-3xl border border-echo-line bg-white p-3 shadow-soft dark:border-slate-700 dark:bg-slate-900">
+          <label className="flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             <Search className="h-4 w-4" />
             <input
               value={keyword}
@@ -43,10 +43,10 @@ export function ModelSelector() {
                   selectModel(model.id);
                   setOpen(false);
                 }}
-                className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm hover:bg-slate-50"
+                className="flex w-full items-center justify-between rounded-2xl px-3 py-2 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <span>
-                  <span className="block font-medium text-slate-800">{model.name}</span>
+                  <span className="block font-medium text-slate-800 dark:text-slate-100">{model.name}</span>
                   <span className="text-xs text-slate-400">{model.provider}</span>
                 </span>
                 {selectedModelId === model.id && <Check className="h-4 w-4 text-echo-indigo" />}

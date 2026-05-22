@@ -17,6 +17,7 @@ modelsRoute.get('/', requireUser, async (c) => {
       provider: models.provider,
       enabled: models.enabled,
       sortOrder: models.sortOrder,
+      vision: models.vision,
     })
     .from(models)
     .where(eq(models.enabled, true))
@@ -43,6 +44,7 @@ const modelInputSchema = z.object({
   maxContext: z.number().int().positive().nullable().optional(),
   enabled: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
+  vision: z.boolean().optional(),
 });
 
 adminModels.get('/', requireAdmin, async (c) => {
@@ -59,6 +61,7 @@ adminModels.get('/', requireAdmin, async (c) => {
       maxContext: r.maxContext,
       enabled: r.enabled,
       sortOrder: r.sortOrder,
+      vision: r.vision,
     })),
   });
 });
@@ -122,6 +125,7 @@ adminModels.post('/', requireAdmin, async (c) => {
       apiKeyTag: enc.tag,
       temperature: Math.round((parsed.data.temperature ?? 0.7) * 100),
       maxContext: parsed.data.maxContext ?? null,
+      vision: parsed.data.vision ?? false,
       enabled: parsed.data.enabled ?? true,
       sortOrder: parsed.data.sortOrder ?? 0,
       createdAt: now,
@@ -156,6 +160,7 @@ adminModels.patch('/:id', requireAdmin, async (c) => {
   if (p.modelId !== undefined) patch.modelId = p.modelId;
   if (p.temperature !== undefined) patch.temperature = Math.round(p.temperature * 100);
   if (p.maxContext !== undefined) patch.maxContext = p.maxContext ?? null;
+  if (p.vision !== undefined) patch.vision = p.vision;
   if (p.enabled !== undefined) patch.enabled = p.enabled;
   if (p.sortOrder !== undefined) patch.sortOrder = p.sortOrder;
   if (p.apiKey) {

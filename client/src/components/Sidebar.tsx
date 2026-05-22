@@ -18,7 +18,7 @@ export function Sidebar() {
   }, [chats]);
 
   return (
-    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-white/70 bg-white/65 p-4 backdrop-blur-xl">
+    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-white/70 bg-white/65 p-4 backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-950/60">
       <Logo />
       <button
         type="button"
@@ -31,7 +31,7 @@ export function Sidebar() {
         <Plus className="h-4 w-4" /> 新对话
       </button>
       <div className="mt-6 flex-1 overflow-auto pr-1">
-        {groups.length === 0 && <div className="rounded-3xl bg-white/60 p-5 text-center text-sm text-slate-400">还没有会话</div>}
+        {groups.length === 0 && <div className="rounded-3xl bg-white/60 p-5 text-center text-sm text-slate-400 dark:bg-slate-900/60 dark:text-slate-500">还没有会话</div>}
         {groups.map(([label, items]) => (
           <div key={label} className="mb-6">
             <div className="mb-2 px-2 text-xs font-medium text-slate-400">{label}</div>
@@ -45,7 +45,7 @@ export function Sidebar() {
                       navigate(`/chat/${chat.id}`);
                     }}
                     className={`flex w-full items-center gap-2 rounded-2xl px-3 py-2 pr-9 text-left text-sm transition ${
-                      current?.id === chat.id ? 'bg-white text-echo-ink shadow-sm' : 'text-slate-600 hover:bg-white/70'
+                      current?.id === chat.id ? 'bg-white text-echo-ink shadow-sm dark:bg-slate-800 dark:text-white' : 'text-slate-600 hover:bg-white/70 dark:text-slate-400 dark:hover:bg-slate-800/70'
                     }`}
                   >
                     <MessageSquare className="h-4 w-4 shrink-0 text-slate-400" />

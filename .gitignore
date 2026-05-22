@@ -4,6 +4,12 @@ build/
 .cache/
 .turbo/
 
+# 编译产物(TS 源码旁生成的 .js,不应提交)
+client/src/**/*.js
+shared/src/**/*.js
+client/vite.config.js
+client/tailwind.config.js
+
 # 本地数据
 server/data/
 *.db

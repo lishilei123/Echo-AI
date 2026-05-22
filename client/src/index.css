@@ -25,6 +25,13 @@ body {
     #f6f7fb;
 }
 
+.dark body {
+  background:
+    radial-gradient(circle at top left, rgba(79, 70, 229, 0.22), transparent 32rem),
+    radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.18), transparent 34rem),
+    #020617;
+}
+
 .prose pre {
   border-radius: 18px;
   background: #111827;

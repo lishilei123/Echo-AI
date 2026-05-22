@@ -1,4 +1,4 @@
-import { Bot, Link as LinkIcon, Users } from 'lucide-react';
+import { Bot, Link as LinkIcon, ScrollText, Users } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
 import { UserMenu } from '../../components/UserMenu';
@@ -7,6 +7,7 @@ const nav = [
   { to: '/admin/users', label: '用户管理', icon: Users },
   { to: '/admin/models', label: '模型管理', icon: Bot },
   { to: '/admin/invites', label: '邀请管理', icon: LinkIcon },
+  { to: '/admin/audit', label: '审计日志', icon: ScrollText },
 ];
 
 export function AdminLayout() {

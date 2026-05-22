@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, createBrowserRouter } from 'react-router-dom';
 import { useAuthStore } from './store/auth';
 import { AdminLayout } from './pages/admin/AdminLayout';
+import { AuditLogsPage } from './pages/admin/AuditLogsPage';
 import { InvitesPage } from './pages/admin/InvitesPage';
 import { ModelsPage } from './pages/admin/ModelsPage';
 import { UserChatsPage } from './pages/admin/UserChatsPage';
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
               { path: 'users/:id/chats', element: <UserChatsPage /> },
               { path: 'models', element: <ModelsPage /> },
               { path: 'invites', element: <InvitesPage /> },
+              { path: 'audit', element: <AuditLogsPage /> },
             ],
           },
         ],

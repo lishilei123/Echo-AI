@@ -1,6 +1,6 @@
 export interface ChatStreamHandlers {
   onDelta(delta: string): void;
-  onDone(payload: { assistantMessageId: number | null; userMessageId: number }): void;
+  onDone(payload: { assistantMessageId: number | null; userMessageId: number | null }): void;
   onError(message: string): void;
 }
 
@@ -19,14 +19,15 @@ function parseSSE(raw: string): Array<{ event: string; data: string }> {
     .filter((item) => item.data.length > 0 || item.event !== 'message');
 }
 
-export async function streamChat(
-  chatId: number,
-  body: { modelId: number; content: string },
+async function streamRequest(
+  url: string,
+  body: Record<string, unknown>,
   signal: AbortSignal,
   handlers: ChatStreamHandlers,
+  method = 'POST',
 ): Promise<void> {
-  const res = await fetch(`/api/chats/${chatId}/messages`, {
-    method: 'POST',
+  const res = await fetch(url, {
+    method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify(body),
@@ -57,4 +58,32 @@ export async function streamChat(
       if (item.event === 'done') handlers.onDone(JSON.parse(item.data));
     }
   }
+}
+
+export function streamChat(
+  chatId: number,
+  body: { modelId: number; content: string; attachments?: string[] },
+  signal: AbortSignal,
+  handlers: ChatStreamHandlers,
+): Promise<void> {
+  return streamRequest(`/api/chats/${chatId}/messages`, body, signal, handlers);
+}
+
+export function streamRegenerate(
+  chatId: number,
+  body: { modelId: number },
+  signal: AbortSignal,
+  handlers: ChatStreamHandlers,
+): Promise<void> {
+  return streamRequest(`/api/chats/${chatId}/regenerate`, body, signal, handlers);
+}
+
+export function streamEditMessage(
+  chatId: number,
+  messageId: number,
+  body: { modelId: number; content: string },
+  signal: AbortSignal,
+  handlers: ChatStreamHandlers,
+): Promise<void> {
+  return streamRequest(`/api/chats/${chatId}/messages/${messageId}`, body, signal, handlers, 'PATCH');
 }

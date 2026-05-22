@@ -17,7 +17,21 @@ export const openaiCompatible: ChatProvider = {
 
     const body = {
       model: config.modelId,
-      messages: req.messages.map(({ role, content }) => ({ role, content })),
+      messages: req.messages.map(({ role, content, images }) => {
+        if (images && images.length > 0) {
+          return {
+            role,
+            content: [
+              { type: 'text', text: content },
+              ...images.map((img) => ({
+                type: 'image_url',
+                image_url: { url: `data:${img.mime};base64,${img.dataBase64}` },
+              })),
+            ],
+          };
+        }
+        return { role, content };
+      }),
       temperature: req.temperature ?? config.temperature,
       stream: true,
       ...(req.maxTokens ? { max_tokens: req.maxTokens } : {}),

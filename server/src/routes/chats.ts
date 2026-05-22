@@ -1,9 +1,19 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { chats, messages } from '../db/schema.js';
+import { attachments, chats, messages } from '../db/schema.js';
 import { requireUser } from '../middleware/auth.js';
+import { writeAudit } from '../lib/audit.js';
+import { deleteUserMessageFiles } from '../lib/files.js';
+
+type AttachmentMeta = {
+  id: number;
+  filename: string;
+  mime: string;
+  size: number;
+  kind: 'image' | 'document';
+};
 
 const chatsRoute = new Hono();
 
@@ -60,11 +70,39 @@ chatsRoute.get('/:id', async (c) => {
     return c.json({ error: { code: 'forbidden', message: '无权访问' } }, 403);
   }
 
+  if (chat.userId !== user.id && user.role === 'admin') {
+    await writeAudit('admin.view_chat', user.id, chat.id, { targetUserId: chat.userId });
+  }
+
   const msgs = await db
     .select()
     .from(messages)
     .where(eq(messages.chatId, id))
     .orderBy(asc(messages.id));
+
+  const byMessage = new Map<number, AttachmentMeta[]>();
+  if (msgs.length > 0) {
+    const atts = await db
+      .select({
+        id: attachments.id,
+        messageId: attachments.messageId,
+        filename: attachments.filename,
+        mime: attachments.mime,
+        size: attachments.size,
+      })
+      .from(attachments)
+      .where(inArray(attachments.messageId, msgs.map((m) => m.id)));
+    for (const a of atts) {
+      const meta: AttachmentMeta = {
+        id: a.id,
+        filename: a.filename,
+        mime: a.mime,
+        size: a.size,
+        kind: a.mime.startsWith('image/') ? 'image' : 'document',
+      };
+      byMessage.set(a.messageId, [...(byMessage.get(a.messageId) ?? []), meta]);
+    }
+  }
 
   return c.json({
     id: chat.id,
@@ -72,7 +110,7 @@ chatsRoute.get('/:id', async (c) => {
     systemPrompt: chat.systemPrompt,
     createdAt: chat.createdAt,
     updatedAt: chat.updatedAt,
-    messages: msgs,
+    messages: msgs.map((m) => ({ ...m, attachments: byMessage.get(m.id) ?? [] })),
   });
 });
 
@@ -110,6 +148,17 @@ chatsRoute.delete('/:id', async (c) => {
   const user = c.get('user');
   const id = Number(c.req.param('id'));
   if (!Number.isFinite(id)) return c.json({ error: { code: 'invalid', message: 'id 错误' } }, 422);
+
+  const owned = await db
+    .select({ id: chats.id })
+    .from(chats)
+    .where(and(eq(chats.id, id), eq(chats.userId, user.id)))
+    .get();
+  if (!owned) return c.json({ deleted: 0 });
+
+  // 先清磁盘文件,再级联删库(消息/附件行随会话删除)。
+  const msgIds = await db.select({ id: messages.id }).from(messages).where(eq(messages.chatId, id));
+  for (const m of msgIds) await deleteUserMessageFiles(user.id, m.id);
 
   const result = await db
     .delete(chats)

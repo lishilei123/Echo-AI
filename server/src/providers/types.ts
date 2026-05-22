@@ -1,6 +1,12 @@
+export interface ImagePart {
+  mime: string;
+  dataBase64: string;
+}
+
 export interface ChatTurn {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  images?: ImagePart[];
 }
 
 export interface ChatRequest {

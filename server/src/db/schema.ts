@@ -32,6 +32,7 @@ export const models = sqliteTable('models', {
   apiKeyTag: text('api_key_tag').notNull(),
   temperature: integer('temperature_x100').notNull().default(70),
   maxContext: integer('max_context'),
+  vision: integer('vision', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: integer('created_at').notNull(),

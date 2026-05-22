@@ -14,6 +14,7 @@ const emptyForm: ModelInput = {
   maxContext: null,
   enabled: true,
   sortOrder: 0,
+  vision: false,
 };
 
 export function ModelsPage() {
@@ -54,6 +55,7 @@ export function ModelsPage() {
       maxContext: model.maxContext,
       enabled: model.enabled,
       sortOrder: model.sortOrder,
+      vision: model.vision,
     });
     resetDiscovery();
     setOpen(true);
@@ -113,7 +115,7 @@ export function ModelsPage() {
                   <span className={`rounded-full px-2 py-0.5 text-xs ${model.enabled ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>{model.enabled ? '启用' : '停用'}</span>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">{model.modelId} · {model.baseURL}</p>
-                <p className="mt-1 text-xs text-slate-400">Key: {model.apiKeyMasked} · temperature {model.temperature}</p>
+                <p className="mt-1 text-xs text-slate-400">Key: {model.apiKeyMasked} · temperature {model.temperature} · {model.vision ? '支持视觉' : '文本模型'}</p>
               </button>
               <button onClick={() => void removeModel(model.id)} className="rounded-full p-2 text-slate-400 hover:bg-red-50 hover:text-red-500">
                 <Trash2 className="h-4 w-4" />
@@ -158,7 +160,10 @@ export function ModelsPage() {
                 <input type="number" step="0.1" min="0" max="2" value={form.temperature} onChange={(e) => setForm({ ...form, temperature: Number(e.target.value) })} className="rounded-2xl border border-echo-line px-4 py-3 text-sm outline-none focus:border-echo-indigo" />
                 <input type="number" value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: Number(e.target.value) })} className="rounded-2xl border border-echo-line px-4 py-3 text-sm outline-none focus:border-echo-indigo" />
               </div>
-              <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={!!form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> 启用</label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={!!form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> 启用</label>
+                <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={!!form.vision} onChange={(e) => setForm({ ...form, vision: e.target.checked })} /> 支持图片</label>
+              </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setOpen(false)} className="rounded-2xl px-4 py-2 text-sm text-slate-500 hover:bg-slate-50">取消</button>

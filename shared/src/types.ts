@@ -18,6 +18,7 @@ export interface PublicModel {
   provider: ProviderKind;
   enabled: boolean;
   sortOrder: number;
+  vision: boolean;
 }
 
 export interface AdminModel extends PublicModel {
@@ -38,6 +39,25 @@ export interface ModelInput {
   maxContext?: number | null;
   enabled?: boolean;
   sortOrder?: number;
+  vision?: boolean;
+}
+
+export type AttachmentKind = 'image' | 'document';
+
+export interface AttachmentMeta {
+  id: number;
+  filename: string;
+  mime: string;
+  size: number;
+  kind: AttachmentKind;
+}
+
+export interface UploadedAttachment {
+  token: string;
+  filename: string;
+  mime: string;
+  size: number;
+  kind: AttachmentKind;
 }
 
 export interface ChatSummary {
@@ -58,6 +78,7 @@ export interface ChatMessage {
   content: string;
   modelId: number | null;
   createdAt: number;
+  attachments?: AttachmentMeta[];
 }
 
 export interface InviteSummary {
@@ -68,6 +89,16 @@ export interface InviteSummary {
   usedCount: number;
   expiresAt: number;
   revokedAt: number | null;
+  createdAt: number;
+}
+
+export interface AuditLogEntry {
+  id: number;
+  event: string;
+  actorId: number | null;
+  actorEmail: string | null;
+  targetId: number | null;
+  meta: string | null;
   createdAt: number;
 }
 
@@ -93,6 +124,7 @@ export interface RegisterRequest {
 export interface SendMessageRequest {
   modelId: number;
   content: string;
+  attachments?: string[];
 }
 
 export type StreamEvent =

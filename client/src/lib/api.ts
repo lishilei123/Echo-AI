@@ -1,6 +1,7 @@
 import type {
   AdminModel,
   ApiError,
+  AuditLogEntry,
   ChatDetail,
   ChatSummary,
   InviteSummary,
@@ -9,6 +10,7 @@ import type {
   PublicModel,
   PublicUser,
   RegisterRequest,
+  UploadedAttachment,
 } from '@echo/shared';
 
 export class ApiFailure extends Error {
@@ -65,6 +67,16 @@ export const chatApi = {
   detail: (id: number) => api<ChatDetail>(`/api/chats/${id}`),
   update: (id: number, body: { title?: string; systemPrompt?: string | null }) =>
     api<void>(`/api/chats/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  uploadAttachment: async (id: number, file: File) => {
+    const form = new FormData();
+    form.set('file', file);
+    const res = await fetch(`/api/chats/${id}/attachments`, {
+      method: 'POST',
+      body: form,
+      credentials: 'include',
+    });
+    return parseResponse<UploadedAttachment>(res);
+  },
   remove: (id: number) => api<{ deleted: number }>(`/api/chats/${id}`, { method: 'DELETE' }),
 };
 
@@ -74,6 +86,16 @@ export const inviteApi = {
   create: (body: { maxUses?: number; ttlDays?: number }) =>
     api<InviteSummary>('/api/admin/invites', { method: 'POST', body: JSON.stringify(body) }),
   revoke: (id: number) => api<void>(`/api/admin/invites/${id}/revoke`, { method: 'POST' }),
+};
+
+export const auditApi = {
+  list: (params?: { limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.limit) q.set('limit', String(params.limit));
+    if (params?.offset) q.set('offset', String(params.offset));
+    const suffix = q.toString() ? `?${q}` : '';
+    return api<{ logs: AuditLogEntry[] }>(`/api/admin/audit${suffix}`);
+  },
 };
 
 export const userApi = {

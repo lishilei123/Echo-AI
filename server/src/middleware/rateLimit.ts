@@ -43,6 +43,23 @@ export function resetLoginAttempts(key: string): void {
   buckets.delete(key);
 }
 
+// 上传限速:每用户每分钟最多 20 次。
+const uploadWindows = new Map<number, number[]>();
+const UPLOAD_LIMIT = 20;
+const UPLOAD_WINDOW_MS = 60_000;
+
+export function uploadRateLimit(userId: number): boolean {
+  const now = Date.now();
+  const hits = (uploadWindows.get(userId) ?? []).filter((t) => now - t < UPLOAD_WINDOW_MS);
+  if (hits.length >= UPLOAD_LIMIT) {
+    uploadWindows.set(userId, hits);
+    return false;
+  }
+  hits.push(now);
+  uploadWindows.set(userId, hits);
+  return true;
+}
+
 setInterval(() => {
   const now = Date.now();
   for (const [k, b] of buckets) {
